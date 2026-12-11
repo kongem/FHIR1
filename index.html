@@ -131,9 +131,13 @@
         + "&_count=100";
       document.getElementById("loading").hidden = false;
       return client.request(query).then(function (bundle) {
+        var requestedCodes = ["8302-2", "85354-9", "8480-6", "8462-4", "2085-9", "13457-7"];
         var observations = ((bundle && bundle.entry) || [])
           .map(function (entry) { return entry && entry.resource; })
-          .filter(function (resource) { return resource && resource.resourceType === "Observation"; });
+          .filter(function (resource) {
+            return resource && resource.resourceType === "Observation"
+              && requestedCodes.some(function (code) { return hasCode(resource.code, code); });
+          });
         document.getElementById("loading").hidden = true;
         if (!observations.length) {
           document.getElementById("empty-state").hidden = false;
