@@ -160,13 +160,14 @@
     function showObservations(observations) {
       var height = latestForCode(observations, "8302-2");
       var pressurePanel = latestForCode(observations, "85354-9");
-      var systolic = pressurePanel && latestComponent(pressurePanel, "8480-6");
-      var diastolic = pressurePanel && latestComponent(pressurePanel, "8462-4");
+      var panelSystolic = pressurePanel && latestComponent(pressurePanel, "8480-6");
+      var panelDiastolic = pressurePanel && latestComponent(pressurePanel, "8462-4");
+      var systolic = panelSystolic && panelSystolic.valueQuantity && panelSystolic.valueQuantity.value != null
+        ? panelSystolic : latestForCode(observations, "8480-6");
+      var diastolic = panelDiastolic && panelDiastolic.valueQuantity && panelDiastolic.valueQuantity.value != null
+        ? panelDiastolic : latestForCode(observations, "8462-4");
 
-      if (!systolic) systolic = latestForCode(observations, "8480-6");
-      if (!diastolic) diastolic = latestForCode(observations, "8462-4");
-
-      var pressureDateSource = pressurePanel || newestObservation([systolic, diastolic].filter(Boolean));
+      var pressureDateSource = newestObservation([systolic, diastolic].filter(Boolean));
       setResult("height", height);
       setBloodPressure(systolic, diastolic, pressureDateSource);
       setResult("hdl", latestForCode(observations, "2085-9"));
@@ -186,7 +187,9 @@
     function newestObservation(observations) {
       if (!observations.length) return null;
       return observations.slice().sort(function (a, b) {
-        return observationTime(b).localeCompare(observationTime(a));
+        var timeA = Date.parse(observationTime(a)) || 0;
+        var timeB = Date.parse(observationTime(b)) || 0;
+        return timeB - timeA;
       })[0];
     }
 
