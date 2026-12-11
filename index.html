@@ -97,23 +97,28 @@
     var params = new URLSearchParams(location.search);
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
 
-    // After SMART sign-in, read only the authorized Patient resource first.
-    // It reads the Patient name, gender, and birthDate fields so the student
-    // sees the patient's identity even if the later Observation search fails.
-    FHIR.oauth2.ready()
-      .then(function (client) {
-        document.getElementById("signed-out").hidden = true;
-        document.getElementById("record").hidden = false;
-        return client.patient.read().then(function (patient) {
-          showPatient(patient);
-          // Search only Observations for the signed-in patient; the identity
-          // has already been rendered and remains visible if this request fails.
-          return loadObservations(client, client.patient.id);
+    // Only call the SMART callback handler after the sandbox redirects back
+    // with OAuth parameters. A direct visit has no state parameter and should
+    // simply remain on the signed-out screen with its Sign in and Health check links.
+    if (cameBackFromAuth) {
+      // After SMART sign-in, read only the authorized Patient resource first.
+      // It reads the Patient name, gender, and birthDate fields so the student
+      // sees the patient's identity even if the later Observation search fails.
+      FHIR.oauth2.ready()
+        .then(function (client) {
+          document.getElementById("signed-out").hidden = true;
+          document.getElementById("record").hidden = false;
+          return client.patient.read().then(function (patient) {
+            showPatient(patient);
+            // Search only Observations for the signed-in patient; the identity
+            // has already been rendered and remains visible if this request fails.
+            return loadObservations(client, client.patient.id);
+          });
+        })
+        .catch(function (error) {
+          showError("We could not open your patient record. Please sign in again. " + safeError(error));
         });
-      })
-      .catch(function (error) {
-        showError("We could not open your patient record. Please sign in again. " + safeError(error));
-      });
+    }
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
