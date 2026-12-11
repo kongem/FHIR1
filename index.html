@@ -233,9 +233,7 @@
       var diastolicQuantity = diastolic && diastolic.valueQuantity;
       var systolicText = quantityText(systolicQuantity);
       var diastolicText = quantityText(diastolicQuantity);
-      var value = systolicText && diastolicText
-        ? systolicText + " / " + diastolicText
-        : (systolicText || diastolicText || "Not recorded");
+      var value = (systolicText || "Not recorded") + " / " + (diastolicText || "Not recorded");
       document.getElementById("blood-pressure-value").textContent = value;
       document.getElementById("blood-pressure-date").textContent = formatDate(dateSource);
     }
@@ -305,11 +303,6 @@
       return error && error.message ? error.message : "The service did not provide more details.";
     }
 
-    // Find the latest date among the blood-pressure observations used for the display.
-    // It reads their effectiveDateTime/issued values; the student sees a date for the reading.
-    function unusedDateHelperDocumentation() {
-      return "";
-    }
   </script>
 </body>
 </html>
